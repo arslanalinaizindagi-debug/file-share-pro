@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShareFile — Live Sync</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <main class="container">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">⇄</div>
+          <div>
+            <h1>ShareFile</h1>
+            <p class="subtitle">Get a room number, share content, and see live updates on every device.</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span id="connectionBadge" class="badge badge-offline">
+            <span class="badge-dot"></span>
+            <span id="connectionBadgeText">Connecting</span>
+          </span>
+          <span id="syncBadge" class="badge badge-sync-idle">
+            <span id="syncBadgeText">Idle</span>
+          </span>
+        </div>
+      </header>
+
+      <section class="onboarding" aria-label="How to use">
+        <article class="step-card">
+          <p class="step-number">1</p>
+          <h2>Generate Room</h2>
+          <p>Click Generate & Join — you enter the room automatically.</p>
+        </article>
+        <article class="step-card">
+          <p class="step-number">2</p>
+          <h2>Share Link</h2>
+          <p>Copy Link and open it on another laptop or phone.</p>
+        </article>
+        <article class="step-card">
+          <p class="step-number">3</p>
+          <h2>Share Content</h2>
+          <p>Files upload instantly. Text syncs after you stop typing.</p>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <aside class="panel panel-room">
+          <h2 class="section-title">Room</h2>
+
+          <div class="room-code-card">
+            <span class="room-code-label">Room Number</span>
+            <input
+              id="roomInput"
+              class="room-code-input"
+              type="text"
+              maxlength="24"
+              placeholder="Generate or enter a number"
+              autocomplete="off"
+            />
+            <div class="room-badges">
+              <span class="room-badge-item">
+                <span class="room-badge-key">Active</span>
+                <strong id="currentRoomBadge">—</strong>
+              </span>
+              <span class="room-badge-item">
+                <span class="room-badge-key">Name</span>
+                <strong id="currentRoomNameBadge">—</strong>
+              </span>
+              <span class="room-badge-item">
+                <span class="room-badge-key">Online</span>
+                <strong id="memberSummary">0</strong>
+              </span>
+            </div>
+          </div>
+
+          <section class="quick-actions quick-actions-primary">
+            <button id="generateBtn" class="btn btn-lg" type="button">Generate & Join</button>
+            <button id="joinBtn" class="btn btn-soft btn-lg" type="button">Join Room</button>
+          </section>
+
+          <section class="quick-actions">
+            <button id="copyLinkBtn" class="btn btn-soft" type="button" title="Copy full invite link">Copy Link</button>
+            <button id="copyRoomBtn" class="btn btn-soft" type="button">Copy Number</button>
+            <button id="copyBtn" class="btn btn-soft" type="button">Copy All</button>
+            <button id="clearBtn" class="btn btn-danger" type="button">Clear All</button>
+          </section>
+
+          <p id="roomError" class="inline-error" aria-live="polite"></p>
+          <p id="matchHint" class="hint">Click Generate & Join, then use Copy Link to invite others.</p>
+
+          <details class="details-block" open>
+            <summary>Room Name & Recent</summary>
+            <section class="room-name-controls">
+              <label>
+                Room Name
+                <input id="roomNameInput" type="text" maxlength="60" placeholder="Team Planning Room" />
+              </label>
+              <button id="saveRoomNameBtn" class="btn btn-soft" type="button">Save Name</button>
+            </section>
+            <section class="recent-rooms">
+              <p class="recent-rooms-title">Recent Rooms</p>
+              <div id="recentRoomsList" class="recent-rooms-list"></div>
+            </section>
+          </details>
+
+          <details class="details-block">
+            <summary>Shared Details</summary>
+            <label>
+              Title
+              <input id="titleInput" type="text" maxlength="120" placeholder="Heading or topic" />
+            </label>
+            <label>
+              Link
+              <input id="linkInput" type="text" maxlength="300" placeholder="https://example.com" />
+            </label>
+            <div class="field-row">
+              <label>
+                Category
+                <input id="categoryInput" type="text" maxlength="40" placeholder="work / personal" />
+              </label>
+              <label>
+                Priority
+                <select id="priorityInput">
+                  <option value="low">Low</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label>
+                Due Date
+                <input id="dueDateInput" type="date" />
+              </label>
+              <label>
+                Tags
+                <input id="tagsInput" type="text" maxlength="200" placeholder="design, todo" />
+              </label>
+            </div>
+            <label>
+              Note
+              <textarea id="noteInput" class="mini-area" placeholder="Short notes sync across devices..."></textarea>
+            </label>
+          </details>
+
+          <div id="status" class="status-bar" aria-live="polite">Connecting to server...</div>
+        </aside>
+
+        <section class="editor-panel">
+          <section class="media-panel">
+            <div class="panel-head">
+              <h2 class="section-title">Files</h2>
+              <span id="fileCountBadge" class="count-badge">0 files</span>
+            </div>
+
+            <input id="fileInput" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip" hidden />
+            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Upload files">
+              <span class="drop-icon" aria-hidden="true">📁</span>
+              <p class="drop-title">Drop files here</p>
+              <p class="drop-sub">or click to browse — max 30MB, up to 12 files</p>
+              <button id="browseFilesBtn" class="btn btn-soft btn-sm" type="button">Browse Files</button>
+            </div>
+
+            <p id="uploadError" class="inline-error" aria-live="polite"></p>
+            <div class="upload-progress-wrap" aria-hidden="true">
+              <div id="uploadProgressBar" class="upload-progress-bar"></div>
+            </div>
+            <p id="uploadProgressText" class="upload-progress-text">Ready to upload</p>
+            <p id="fileTransferStatus" class="upload-progress-text muted">Transfer: idle</p>
+            <div id="attachmentList" class="attachment-list"></div>
+          </section>
+
+          <section class="text-panel">
+            <div class="panel-head">
+              <h2 class="section-title">Text & Code</h2>
+              <span class="field-help">Ctrl+Enter to send</span>
+            </div>
+            <label>
+              Shared Text
+              <textarea id="sharedText" placeholder="Type here — auto-syncs when you pause typing..."></textarea>
+            </label>
+            <label>
+              Shared Code
+              <textarea id="codeInput" class="code-area" placeholder="Paste a code snippet here..."></textarea>
+            </label>
+            <section class="send-actions">
+              <button id="sendUpdateBtn" class="btn btn-lg" type="button">Send Now</button>
+              <p id="syncHint" class="field-help">Text is sent automatically 1–2 seconds after you stop typing.</p>
+            </section>
+          </section>
+
+          <section class="meta-grid">
+            <div class="meta-card">
+              <h2>Stats</h2>
+              <p id="stats">Characters: 0 · Words: 0 · Lines: 1</p>
+            </div>
+            <div class="meta-card">
+              <h2>Connection</h2>
+              <p id="roomInfo">Room: — · Online: 0</p>
+              <p id="lastUpdate">Last sync: —</p>
+              <ul id="memberList" class="member-list"></ul>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
